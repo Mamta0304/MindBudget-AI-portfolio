@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .chart-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .chart-card h3 {
+      color: #f1f5f9;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+    .chart-card canvas {
+      width: 100% !important;
+      max-height: 280px;
+    }
+    .insights-card {
+      background: rgba(139,92,246,0.05);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .insights-card h3 {
+      color: #8b5cf6;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .insight-item {
+      padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+      color: #f1f5f9;
+      font-size: 0.9rem;
+      border-left: 3px solid #8b5cf6;
+    }
+    @media (max-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Analytics</h1>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-bar"></i> Category Breakdown</h3>
+          <canvas id="categoryBarChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-pie"></i> Mood Distribution</h3>
+          <canvas id="moodPieChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-line"></i> Weekly Trend</h3>
+          <canvas id="weeklyLineChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-bar"></i> Monthly Overview</h3>
+          <canvas id="monthlyBarChart"></canvas>
+        </div>
+      </div>
+
+      <!-- AI Analysis -->
+      <div class="insights-card">
+        <h3>🤖 AI Analysis</h3>
+        <div id="insightsList"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/analytics.js"></script>
+</body>
+</html>

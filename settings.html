@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .settings-section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .settings-section h3 {
+      color: #f1f5f9;
+      font-size: 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .setting-item:last-child { border-bottom: none; }
+    .setting-info .setting-label {
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 0.2rem;
+    }
+    .setting-info .setting-desc {
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+    /* Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: rgba(255,255,255,0.1);
+      border-radius: 26px;
+      transition: 0.3s;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: #8b5cf6;
+    }
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+    /* Select */
+    .setting-select {
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #f1f5f9;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .setting-select:focus {
+      border-color: #8b5cf6;
+    }
+    .setting-select option {
+      background: #1a1a2e;
+      color: #f1f5f9;
+    }
+    /* Account Section */
+    .account-email {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    /* Danger Zone */
+    .danger-section {
+      background: rgba(239,68,68,0.05);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .danger-section h3 {
+      color: #ef4444;
+      font-size: 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .danger-btn {
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      transition: transform 0.2s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .danger-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+    .btn-logout {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      margin-bottom: 0.75rem;
+    }
+    .btn-clear {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+    .danger-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Settings</h1>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <!-- Appearance -->
+      <div class="settings-section">
+        <h3><i class="fas fa-palette"></i> Appearance</h3>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-desc">Toggle between dark and light theme</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="themeToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-section">
+        <h3><i class="fas fa-bell"></i> Notifications</h3>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Push Notifications</div>
+            <div class="setting-desc">Get alerts for budget warnings and insights</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="notifToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Currency -->
+      <div class="settings-section">
+        <h3><i class="fas fa-coins"></i> Currency</h3>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Display Currency</div>
+            <div class="setting-desc">Choose your preferred currency</div>
+          </div>
+          <select class="setting-select" id="currencySelect">
+            <option value="INR">₹ INR</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="GBP">£ GBP</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- AI Personality -->
+      <div class="settings-section">
+        <h3><i class="fas fa-robot"></i> AI Personality</h3>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Reaction Style</div>
+            <div class="setting-desc">Choose how the app talks to you</div>
+          </div>
+          <select class="setting-select" id="personalitySelect">
+            <option value="savage">💀 Savage</option>
+            <option value="motivational">🌟 Motivational</option>
+            <option value="supportive">🫂 Supportive</option>
+            <option value="memelord">😂 Meme Lord</option>
+            <option value="therapist">🧠 Therapist</option>
+            <option value="bigsister">👑 Big Sister</option>
+            <option value="corporate">📊 Corporate</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Account -->
+      <div class="settings-section">
+        <h3><i class="fas fa-user-circle"></i> Account</h3>
+        <div class="account-email" id="accountEmail">Loading...</div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="danger-section">
+        <h3><i class="fas fa-exclamation-triangle"></i> Danger Zone</h3>
+        <div class="danger-buttons">
+          <button class="danger-btn btn-logout" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </button>
+          <button class="danger-btn btn-clear" id="clearDataBtn">
+            <i class="fas fa-trash-alt"></i> Clear All Data
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/personality.js"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

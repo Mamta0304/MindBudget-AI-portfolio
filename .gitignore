@@ -1,0 +1,8 @@
+node_modules/
+.firebase/
+.vscode/
+.env
+*.log
+.DS_Store
+START_SERVER.bat
+start_hidden.vbs

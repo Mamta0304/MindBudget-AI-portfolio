@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .budget-form {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+    .budget-form input {
+      flex: 1;
+      padding: 0.85rem 1.2rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #f1f5f9;
+      font-size: 1rem;
+      font-family: 'Poppins', sans-serif;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .budget-form input:focus {
+      border-color: #8b5cf6;
+    }
+    .budget-form button {
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .budget-form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(139,92,246,0.4);
+    }
+    .progress-section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .circular-progress {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      position: relative;
+    }
+    .circular-progress::before {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: #0f0f14;
+    }
+    .circular-progress .percentage {
+      position: relative;
+      z-index: 1;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+    .circular-progress .percentage small {
+      font-size: 1rem;
+      color: #94a3b8;
+    }
+    .progress-info {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .progress-info span {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+    .warning-card {
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .warning-card.active { display: flex; }
+    .warning-caution {
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: #f59e0b;
+    }
+    .warning-danger {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #ef4444;
+    }
+    .warning-exceeded {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.5);
+      color: #ef4444;
+    }
+    .category-breakdown {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .category-breakdown h3 {
+      color: #f1f5f9;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .category-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .category-item:last-child { border-bottom: none; }
+    .category-item .name { color: #f1f5f9; font-size: 0.9rem; }
+    .category-item .amount { color: #8b5cf6; font-weight: 600; }
+    .category-item .bar-wrap {
+      flex: 1;
+      margin: 0 1rem;
+      height: 6px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .category-item .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+      transition: width 0.5s ease;
+    }
+    .savings-section {
+      background: rgba(16,185,129,0.05);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .savings-section h3 {
+      color: #10b981;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .savings-amount {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #10b981;
+      margin-bottom: 0.5rem;
+    }
+    .savings-label {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+    .plan-card {
+      background: rgba(139,92,246,0.08);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .plan-label {
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .plan-value {
+      color: #f1f5f9;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Budget</h1>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <!-- Saved Plan Display (shows when plan exists) -->
+      <div id="savedPlanDisplay" style="display:none;margin-bottom:1.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+          <h3 style="color:#f1f5f9;font-size:1rem;margin:0;"><i class="fas fa-clipboard-check" style="color:#10b981;margin-right:0.5rem;"></i>Your Financial Plan</h3>
+          <button id="editPlanBtn" style="background:none;border:1px solid rgba(139,92,246,0.3);color:#8b5cf6;padding:0.4rem 1rem;border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;">✏️ Edit</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;">
+          <div class="plan-card"><span class="plan-label">Monthly Income</span><span class="plan-value" id="planIncome">—</span></div>
+          <div class="plan-card"><span class="plan-label">Monthly Budget</span><span class="plan-value" id="planBudget">—</span></div>
+          <div class="plan-card"><span class="plan-label">Savings Goal</span><span class="plan-value" id="planSavings">—</span></div>
+        </div>
+      </div>
+
+      <!-- Financial Plan Form (shows when editing or no plan) -->
+      <div id="planFormSection">
+        <div class="budget-form" style="flex-wrap:wrap;">
+          <input type="number" id="incomeInput" placeholder="Monthly Income (₹)" min="0" style="min-width:150px;">
+          <input type="number" id="budgetInput" placeholder="Monthly Budget (₹)" min="0" style="min-width:150px;">
+          <input type="number" id="savingsGoalInput" placeholder="Savings Goal (₹)" min="0" style="min-width:150px;">
+          <button id="setBudgetBtn">Save Plan</button>
+          <button id="cancelEditBtn" style="display:none;padding:0.85rem 1.5rem;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#94a3b8;font-weight:600;cursor:pointer;font-family:inherit;">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Circular Progress -->
+      <div class="progress-section">
+        <div class="circular-progress" id="circularProgress">
+          <span class="percentage"><span id="budgetPercent">0</span><small>%</small></span>
+        </div>
+        <div class="progress-info">
+          <p>Spent <span id="spentAmount">₹0</span> of <span id="budgetAmount">₹0</span></p>
+          <p>Remaining: <span id="remainingAmount">₹0</span></p>
+        </div>
+      </div>
+
+      <!-- Warnings -->
+      <div class="warning-card warning-caution" id="warning70">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>You've used 70% of your budget. Consider slowing down spending.</span>
+      </div>
+      <div class="warning-card warning-danger" id="warning90">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>Warning! 90% of budget used. Only a small amount remains.</span>
+      </div>
+      <div class="warning-card warning-exceeded" id="warningExceeded">
+        <i class="fas fa-times-circle"></i>
+        <span>Budget exceeded! You've spent more than your monthly budget.</span>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="category-breakdown">
+        <h3><i class="fas fa-list"></i> Monthly Spending by Category</h3>
+        <div id="categoryList"></div>
+      </div>
+
+      <!-- Savings Goal -->
+      <div class="savings-section">
+        <h3><i class="fas fa-piggy-bank"></i> Savings This Month</h3>
+        <div class="savings-amount" id="savingsAmount">—</div>
+        <div class="savings-label" id="savingsLabel">Set income to track real savings</div>
+        <div style="color:#64748b;font-size:0.8rem;margin-top:0.5rem;" id="savingsGoalProgress"></div>
+        <div style="color:#94a3b8;font-size:0.85rem;margin-top:1rem;" id="prediction"></div>
+        <div style="color:#06b6d4;font-size:0.9rem;font-weight:600;margin-top:0.5rem;" id="dailyLimit"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/personality.js"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/budget.js"></script>
+</body>
+</html>

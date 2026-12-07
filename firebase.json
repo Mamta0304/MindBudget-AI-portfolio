@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "site": "mindbudgetai-93393",
+    "public": ".",
+    "ignore": [
+      "node_modules/**",
+      ".vscode/**",
+      "START_SERVER.bat",
+      "start_hidden.vbs",
+      "TESTS.md",
+      "README.md",
+      ".firebaserc",
+      "firebase.json"
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

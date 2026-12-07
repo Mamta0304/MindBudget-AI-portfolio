@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .profile-header {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+    .profile-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(139,92,246,0.3);
+    }
+    .profile-name {
+      color: #f1f5f9;
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .profile-email {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+    .profile-joined {
+      color: #8b5cf6;
+      font-size: 0.8rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .profile-stat {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1.25rem;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .profile-stat:hover {
+      transform: translateY(-3px);
+    }
+    .profile-stat .stat-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .profile-stat .stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 0.2rem;
+    }
+    .profile-stat .stat-label {
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .health-section {
+      background: rgba(139,92,246,0.05);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .health-section h3 {
+      color: #f1f5f9;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .health-score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(#8b5cf6 0deg, #8b5cf6 0deg, rgba(255,255,255,0.05) 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      position: relative;
+    }
+    .health-score-circle::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: #0f0f14;
+    }
+    .health-score-circle .score {
+      position: relative;
+      z-index: 1;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #8b5cf6;
+    }
+    .health-label {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+    .summary-section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .summary-section h3 {
+      color: #f1f5f9;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .summary-item:last-child { border-bottom: none; }
+    .summary-item .label { color: #94a3b8; font-size: 0.9rem; }
+    .summary-item .value { color: #f1f5f9; font-weight: 600; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Profile</h1>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <!-- Profile Header -->
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar">?</div>
+        <div class="profile-name" id="profileName">User</div>
+        <div class="profile-email" id="profileEmail">-</div>
+        <div class="profile-joined" id="profileJoined">Member since -</div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="profile-stat">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="statTotalExpenses">0</div>
+          <div class="stat-label">Total Expenses</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-icon">💸</div>
+          <div class="stat-value" id="statTotalSpent">₹0</div>
+          <div class="stat-label">Total Spent</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-icon">📈</div>
+          <div class="stat-value" id="statAvgExpense">₹0</div>
+          <div class="stat-label">Avg per Expense</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-icon">🏷️</div>
+          <div class="stat-value" id="statTopCategory">-</div>
+          <div class="stat-label">Top Category</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-icon">😊</div>
+          <div class="stat-value" id="statTopMood">-</div>
+          <div class="stat-label">Common Mood</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="statStreak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+      </div>
+
+      <!-- Financial Health -->
+      <div class="health-section">
+        <h3>💪 Financial Health Score</h3>
+        <div class="health-score-circle" id="healthCircle">
+          <span class="score" id="healthScore">0</span>
+        </div>
+        <div class="health-label" id="healthLabel">Track more to improve your score</div>
+      </div>
+
+      <!-- Spending Summary -->
+      <div class="summary-section">
+        <h3>📋 Spending Summary</h3>
+        <div id="spendingSummary"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/personality.js"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

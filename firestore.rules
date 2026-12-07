@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// MindBudget AI — Firestore Security Rules
+// Each user can only read and write their own data.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── User profile, settings, and financial plan ──────────────────────────
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // ── Expenses sub-collection ──────────────────────────────────────────
+      match /expenses/{expenseId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // ── Goals sub-collection ─────────────────────────────────────────────
+      match /goals/{goalId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // ── Financial diary sub-collection ───────────────────────────────────
+      match /diary/{entryId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // ── Deny everything else ─────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

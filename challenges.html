@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenges - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .xp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(139,92,246,0.08);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .xp-info h2 {
+      color: #8b5cf6;
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .xp-info p {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+    .xp-badge {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      text-align: center;
+    }
+    .xp-badge .xp-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .xp-badge .xp-label {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .streak-card {
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .streak-icon {
+      font-size: 3rem;
+    }
+    .streak-info h3 {
+      color: #f59e0b;
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+    }
+    .streak-info p {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+    .streak-count {
+      margin-left: auto;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #f59e0b;
+    }
+    .section-title {
+      color: #f1f5f9;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .badge-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .badge-card.unlocked {
+      border-color: rgba(139,92,246,0.3);
+      background: rgba(139,92,246,0.05);
+    }
+    .badge-card.locked {
+      opacity: 0.5;
+      filter: grayscale(0.5);
+    }
+    .badge-card:hover {
+      transform: translateY(-3px);
+    }
+    .badge-emoji {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .badge-label {
+      color: #f1f5f9;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .badge-desc {
+      color: #94a3b8;
+      font-size: 0.7rem;
+    }
+    .badge-status {
+      margin-top: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-status.done { color: #10b981; }
+    .badge-status.pending { color: #94a3b8; }
+    .challenges-list {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .challenge-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .challenge-item:last-child { border-bottom: none; }
+    .challenge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      background: rgba(139,92,246,0.1);
+    }
+    .challenge-info { flex: 1; }
+    .challenge-info h4 {
+      color: #f1f5f9;
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+    .challenge-info p {
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+    .challenge-xp {
+      color: #8b5cf6;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Challenges</h1>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <!-- XP & Level -->
+      <div class="xp-header">
+        <div class="xp-info">
+          <h2 id="levelDisplay">Level 1</h2>
+          <p id="levelProgress">Keep earning XP to level up!</p>
+        </div>
+        <div class="xp-badge">
+          <div class="xp-value" id="xpDisplay">0</div>
+          <div class="xp-label">Total XP</div>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="streak-card">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-info">
+          <h3>Saving Streak</h3>
+          <p>Days without spending</p>
+        </div>
+        <div class="streak-count" id="streakCount">0</div>
+      </div>
+
+      <!-- Achievements -->
+      <h3 class="section-title">🏆 Achievements</h3>
+      <div class="badges-grid" id="badgesGrid"></div>
+
+      <!-- Daily Challenges -->
+      <h3 class="section-title">⚡ Daily Challenges</h3>
+      <div class="challenges-list" id="challengesList"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/personality.js"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/challenges.js"></script>
+</body>
+</html>

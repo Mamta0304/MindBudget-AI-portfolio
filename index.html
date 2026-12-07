@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindBudget AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0f0f14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .splash { text-align: center; animation: fadeIn 0.8s ease; }
+    .splash-icon { font-size: 5rem; margin-bottom: 1.5rem; animation: bounce 1.5s ease-in-out infinite; }
+    .splash-title {
+      font-size: 2.5rem; font-weight: 800;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899, #06b6d4);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; color: transparent;
+      margin-bottom: 0.75rem;
+    }
+    .splash-tagline { color: #94a3b8; font-size: 1rem; margin-bottom: 2.5rem; }
+    .loader { width: 200px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin: 0 auto; overflow: hidden; }
+    .loader-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #8b5cf6, #ec4899, #06b6d4); border-radius: 2px; animation: load 2.5s ease-in-out forwards; }
+    .features { display: flex; justify-content: center; gap: 2rem; margin-top: 2.5rem; flex-wrap: wrap; }
+    .features span { color: #64748b; font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #8b5cf6; display: inline-block; }
+    .particles { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+    .particle { position: absolute; border-radius: 50%; opacity: 0.15; animation: float 15s infinite ease-in-out; }
+    .particle:nth-child(1) { width: 300px; height: 300px; background: #8b5cf6; top: -100px; left: -100px; }
+    .particle:nth-child(2) { width: 250px; height: 250px; background: #ec4899; bottom: -80px; right: -80px; animation-delay: 5s; }
+    .particle:nth-child(3) { width: 200px; height: 200px; background: #06b6d4; top: 40%; left: 60%; animation-delay: 10s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    @keyframes load { 0% { width: 0%; } 100% { width: 100%; } }
+    @keyframes float { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(20px,-20px) scale(1.1); } }
+    .fade-out { animation: fadeOut 0.5s ease forwards; }
+    @keyframes fadeOut { to { opacity: 0; transform: scale(0.95); } }
+  </style>
+</head>
+<body>
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+  <div class="splash" id="splash">
+    <div class="splash-icon">💰</div>
+    <h1 class="splash-title">MindBudget AI</h1>
+    <p class="splash-tagline">Track your money. Understand your emotions.</p>
+    <div class="loader"><div class="loader-bar"></div></div>
+    <div class="features">
+      <span><span class="dot"></span> AI Insights</span>
+      <span><span class="dot"></span> Emotional Analytics</span>
+      <span><span class="dot"></span> Smart Budgeting</span>
+    </div>
+  </div>
+  <script>
+    setTimeout(function() {
+      document.getElementById('splash').classList.add('fade-out');
+      setTimeout(function() {
+        // Use Firebase auth state if available for a reliable check
+        if (typeof firebase !== 'undefined' && firebase.auth) {
+          firebase.auth().onAuthStateChanged(function(user) {
+            if (user) {
+              window.location.href = 'dashboard.html';
+            } else {
+              var guest = localStorage.getItem('guestMode');
+              if (guest === 'true') {
+                window.location.href = 'dashboard.html';
+              } else {
+                // Clear any stale localStorage user key
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+              }
+            }
+          });
+        } else {
+          // Firebase not available — use localStorage fallback
+          var user = localStorage.getItem('user');
+          var guest = localStorage.getItem('guestMode');
+          if (user || guest === 'true') {
+            window.location.href = 'dashboard.html';
+          } else {
+            window.location.href = 'login.html';
+          }
+        }
+      }, 500);
+    }, 2500);
+  </script>
+</body>
+</html>

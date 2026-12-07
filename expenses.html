@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expenses - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Expenses</h1>
+        <button class="btn-add" onclick="openModal()"><i class="fas fa-plus"></i> Add</button>
+      </header>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <input type="text" id="searchInput" placeholder="Search expenses..." class="filter-input" oninput="renderExpenses()">
+        <select id="filterPeriod" class="filter-select" onchange="renderExpenses()">
+          <option value="all">All Time</option><option value="today">Today</option><option value="week">This Week</option><option value="month">This Month</option>
+        </select>
+        <select id="filterCategory" class="filter-select" onchange="renderExpenses()">
+          <option value="">All Categories</option><option value="Food">Food</option><option value="Shopping">Shopping</option><option value="Travel">Travel</option><option value="Education">Education</option><option value="Entertainment">Entertainment</option><option value="Bills">Bills</option><option value="Health">Health</option>
+        </select>
+        <select id="filterMood" class="filter-select" onchange="renderExpenses()">
+          <option value="">All Moods</option><option value="Happy">Happy</option><option value="Neutral">Neutral</option><option value="Stressed">Stressed</option><option value="Excited">Excited</option><option value="Sad">Sad</option>
+        </select>
+      </div>
+
+      <!-- Expense List -->
+      <div id="expenseList" class="expense-list"></div>
+    </main>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div id="expenseModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header"><h2 id="modalTitle">Add Expense</h2><button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+      <div class="modal-body">
+        <input type="text" id="expTitle" class="modal-input" placeholder="Expense title (e.g., Lunch)">
+        <input type="number" id="expAmount" class="modal-input" placeholder="Amount (₹)">
+        <select id="expCategory" class="modal-input">
+          <option value="">Select Category</option><option value="Food">🍕 Food</option><option value="Shopping">🛍️ Shopping</option><option value="Travel">✈️ Travel</option><option value="Education">📚 Education</option><option value="Entertainment">🎬 Entertainment</option><option value="Bills">📄 Bills</option><option value="Health">❤️ Health</option>
+        </select>
+        <select id="expMood" class="modal-input">
+          <option value="">Select Mood</option><option value="Happy">😊 Happy</option><option value="Neutral">😐 Neutral</option><option value="Stressed">😞 Stressed</option><option value="Excited">😆 Excited</option><option value="Sad">😢 Sad</option>
+        </select>
+        <input type="date" id="expDate" class="modal-input">
+        <textarea id="expNotes" class="modal-input" placeholder="Notes (optional)" rows="2"></textarea>
+        <div class="voice-section">
+          <button class="btn-voice" onclick="startVoice()"><i class="fas fa-microphone"></i> Voice Input</button>
+          <p id="voiceStatus" class="voice-status"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-save" onclick="saveExpense()">Save Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="fab" onclick="openModal()"><i class="fas fa-plus"></i></button>
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/personality.js"></script>
+  <script src="js/premium.js"></script>
+  <script src="js/checkin.js"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/expenses.js"></script>
+</body>
+</html>

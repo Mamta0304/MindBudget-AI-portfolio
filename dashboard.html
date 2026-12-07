@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#8b5cf6">
+  <link rel="manifest" href="manifest.json">
+  <title>Dashboard - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .heatmap-grid{display:flex;flex-wrap:wrap;gap:3px;}
+    .heatmap-cell{width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,0.05);cursor:pointer;transition:transform .2s;}
+    .heatmap-cell:hover{transform:scale(1.5);}
+    .heatmap-cell.level-1{background:rgba(139,92,246,0.25);}
+    .heatmap-cell.level-2{background:rgba(139,92,246,0.5);}
+    .heatmap-cell.level-3{background:rgba(139,92,246,0.75);}
+    .heatmap-cell.level-4{background:#8b5cf6;}
+    .heatmap-legend{display:flex;align-items:center;gap:4px;margin-top:0.75rem;font-size:0.7rem;color:#64748b;}
+    .coach-chip{padding:0.4rem 0.8rem;border-radius:20px;border:1px solid rgba(139,92,246,0.3);background:rgba(139,92,246,0.08);color:#8b5cf6;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+    .coach-chip:hover{background:rgba(139,92,246,0.2);transform:translateY(-1px);}
+    .emergency-card{padding:1rem 1.25rem;border-radius:12px;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;font-weight:500;animation:pulse 2s infinite;}
+    .emergency-card.critical{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;}
+    .emergency-card.danger{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:#f87171;}
+    .emergency-card.warning{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:#f59e0b;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.7;}}
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Dashboard</h1>
+        <div class="topbar-actions">
+          <button onclick="toggleThemeQuick()" class="icon-btn"><i class="fas fa-moon"></i></button>
+        </div>
+      </header>
+
+      <!-- Greeting -->
+      <div class="greeting-section">
+        <h2 id="greeting">Good morning!</h2>
+        <p class="greeting-sub">Here's your financial overview</p>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card purple"><div class="stat-icon">💸</div><div class="stat-info"><p>Today</p><h3>₹<span id="todaySpend">0</span></h3></div></div>
+        <div class="stat-card blue"><div class="stat-icon">📅</div><div class="stat-info"><p>This Week</p><h3>₹<span id="weekSpend">0</span></h3></div></div>
+        <div class="stat-card pink"><div class="stat-icon">📊</div><div class="stat-info"><p>This Month</p><h3>₹<span id="monthSpend">0</span></h3></div></div>
+        <div class="stat-card cyan"><div class="stat-icon">🎯</div><div class="stat-info"><p>Budget Left</p><h3>₹<span id="budgetLeft">0</span></h3></div></div>
+      </div>
+
+      <!-- Budget Progress -->
+      <div class="card">
+        <h3>Budget Progress</h3>
+        <div class="budget-progress">
+          <div class="progress-bar"><div id="budgetFill" class="progress-fill" style="width:0%"></div></div>
+          <p id="budgetText">Set a budget to track progress</p>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="card chart-card"><h3>Spending by Category</h3><canvas id="categoryChart"></canvas></div>
+        <div class="card chart-card"><h3>Mood Distribution</h3><canvas id="moodChart"></canvas></div>
+      </div>
+
+      <!-- Weekly Trend -->
+      <div class="card"><h3>Weekly Trend</h3><canvas id="weeklyChart"></canvas></div>
+
+      <!-- AI Insights -->
+      <div class="card insights-card">
+        <h3>🤖 AI Insights</h3>
+        <div id="insightsList" class="insights-list"></div>
+      </div>
+
+      <!-- Recent Expenses -->
+      <div class="card">
+        <div class="card-header"><h3>Recent Expenses</h3><a href="expenses.html" class="view-all">View All →</a></div>
+        <div id="recentExpenses" class="recent-list"></div>
+      </div>
+
+      <!-- Health Score -->
+      <div class="card">
+        <h3>Financial Health</h3>
+        <div class="health-display">
+          <div class="health-circle"><span id="healthScore">0</span><small>/100</small></div>
+          <div id="healthTips" class="health-tips"></div>
+        </div>
+      </div>
+
+      <!-- Emergency Alerts -->
+      <div id="emergencyAlerts"></div>
+
+      <!-- Spending Heatmap -->
+      <div class="card">
+        <h3>📅 Spending Heatmap (90 days)</h3>
+        <div id="spendingHeatmap"></div>
+      </div>
+
+      <!-- AI Financial Coach -->
+      <div class="card" style="border:1px solid rgba(139,92,246,0.3);background:rgba(139,92,246,0.03);">
+        <h3>🤖 AI Financial Coach</h3>
+        <div style="display:flex;gap:0.75rem;margin-bottom:1rem;">
+          <input type="text" id="coachInput" placeholder="Ask me anything... (e.g., Can I afford shopping today?)" style="flex:1;padding:0.75rem 1rem;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:#f1f5f9;font-family:inherit;font-size:0.9rem;">
+          <button onclick="askCoach()" style="padding:0.75rem 1.25rem;border-radius:10px;border:none;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-weight:600;cursor:pointer;font-family:inherit;">Ask</button>
+        </div>
+        <div id="coachResponse" style="padding:1rem;background:rgba(255,255,255,0.03);border-radius:10px;color:#cbd5e1;font-size:0.9rem;line-height:1.6;display:none;"></div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+          <button class="coach-chip" onclick="askCoachPreset('Can I afford shopping today?')">Can I afford shopping?</button>
+          <button class="coach-chip" onclick="askCoachPreset('Where am I overspending?')">Where am I overspending?</button>
+          <button class="coach-chip" onclick="askCoachPreset('How can I save more?')">How to save more?</button>
+        </div>
+      </div>
+      <!-- Spending Personality -->
+      <div class="card" id="personalityCard" style="border:1px solid rgba(236,72,153,0.3);background:rgba(236,72,153,0.03);">
+        <h3>🎭 Your Spending Personality</h3>
+        <div id="personalityDisplay" style="text-align:center;padding:1rem;">
+          <div style="font-size:3rem;margin-bottom:0.5rem;" id="personalityEmoji">🌱</div>
+          <div style="font-size:1.3rem;font-weight:700;color:#f1f5f9;margin-bottom:0.5rem;" id="personalityType">Loading...</div>
+          <div style="color:#94a3b8;font-size:0.85rem;margin-bottom:1rem;" id="personalityDesc"></div>
+          <div id="personalityTips" style="text-align:left;"></div>
+        </div>
+      </div>
+
+      <!-- Can I Afford This? -->
+      <div class="card" style="border:1px solid rgba(6,182,212,0.3);background:rgba(6,182,212,0.03);">
+        <h3>💸 Can I Afford This?</h3>
+        <div style="display:flex;gap:0.75rem;margin-bottom:1rem;">
+          <input type="number" id="affordInput" placeholder="Enter amount (₹)" style="flex:1;padding:0.75rem 1rem;border-radius:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:#f1f5f9;font-family:inherit;font-size:0.9rem;">
+          <button onclick="checkAffordability()" style="padding:0.75rem 1.25rem;border-radius:10px;border:none;background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;font-weight:600;cursor:pointer;font-family:inherit;">Check</button>
+        </div>
+        <div id="affordResult" style="display:none;padding:1rem;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:1.1rem;font-weight:600;color:#f1f5f9;margin-bottom:0.5rem;" id="affordMessage"></div>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.75rem;font-size:0.8rem;color:#94a3b8;" id="affordDetails"></div>
+        </div>
+      </div>
+
+      <!-- Today's Timeline -->
+      <div class="card">
+        <h3>📋 Today's Activity</h3>
+        <div id="timelineDisplay" style="padding:0.5rem 0;"></div>
+      </div>
+
+      <!-- Mood Insights -->
+      <div class="card" id="moodInsightsCard" style="display:none;border:1px solid rgba(245,158,11,0.3);background:rgba(245,158,11,0.03);">
+        <h3>🧠 Emotional Spending Insights</h3>
+        <div id="moodInsights"></div>
+      </div>
+
+      <!-- Spending Predictions -->
+      <div class="card" id="predictionsCard" style="display:none;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.03);">
+        <h3>🔮 Spending Predictions</h3>
+        <div id="predictionsDisplay"></div>
+      </div>
+
+      <!-- Subscriptions -->
+      <div class="card" id="subscriptionsCard" style="display:none;border:1px solid rgba(6,182,212,0.3);background:rgba(6,182,212,0.03);">
+        <h3>🔄 Detected Subscriptions</h3>
+        <div id="subscriptionsDisplay"></div>
+      </div>
+
+      <!-- Smart Goals -->
+      <div class="card" style="border:1px solid rgba(16,185,129,0.3);background:rgba(16,185,129,0.03);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+          <h3 style="margin:0;">🎯 Savings Goals</h3>
+          <button onclick="showAddGoalModal()" style="background:none;border:1px solid rgba(16,185,129,0.3);color:#10b981;padding:0.4rem 0.8rem;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:inherit;">+ Add Goal</button>
+        </div>
+        <div id="goalsDisplay"></div>
+      </div>
+
+      <!-- Finance Wrapped Button -->
+      <div class="card" style="text-align:center;background:linear-gradient(135deg,rgba(139,92,246,0.1),rgba(236,72,153,0.1));border:1px solid rgba(139,92,246,0.3);">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎬</div>
+        <h3 style="margin-bottom:0.5rem;">Your Monthly Wrapped</h3>
+        <p style="color:#94a3b8;font-size:0.85rem;margin-bottom:1rem;">See your financial story in cinematic slides</p>
+        <button onclick="if(typeof MonthlyStory!=='undefined')MonthlyStory.showWrapped()" style="padding:0.75rem 2rem;border-radius:10px;border:none;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.9rem;">View Wrapped ✨</button>
+      </div>
+
+    </main>
+  </div>
+
+    <!-- Quick Add FAB -->
+  <button class="fab" onclick="window.location.href='expenses.html'"><i class="fas fa-plus"></i></button>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/personality.js"></script>
+  <script src="js/premium.js"></script>
+  <script src="js/advanced.js"></script>
+  <script src="js/ecosystem.js"></script>
+  <script src="js/checkin.js"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

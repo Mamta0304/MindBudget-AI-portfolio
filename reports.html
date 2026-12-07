@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - MindBudget AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .report-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .report-stat-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .report-stat-card .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #8b5cf6;
+      margin-bottom: 0.25rem;
+    }
+    .report-stat-card .stat-label {
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+    .export-section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .export-section h3 {
+      color: #f1f5f9;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .export-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .export-btn {
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .export-btn:hover {
+      transform: translateY(-2px);
+    }
+    .export-btn.pdf {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+    .export-btn.excel {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+    .export-btn.csv {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+    }
+    .report-preview {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .report-preview h3 {
+      color: #f1f5f9;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .preview-content {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .preview-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .preview-header h2 {
+      color: #8b5cf6;
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+    }
+    .preview-header p {
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .preview-table th {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .preview-table td {
+      padding: 0.6rem 0.75rem;
+      color: #f1f5f9;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .preview-table tr:hover td {
+      background: rgba(139,92,246,0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+        <h1 class="page-title">Reports</h1>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <!-- Report Summary -->
+      <div class="report-stats">
+        <div class="report-stat-card">
+          <div class="stat-value" id="totalCount">0</div>
+          <div class="stat-label">Total Expenses</div>
+        </div>
+        <div class="report-stat-card">
+          <div class="stat-value" id="totalAmount">₹0</div>
+          <div class="stat-label">Total Amount</div>
+        </div>
+        <div class="report-stat-card">
+          <div class="stat-value" id="avgExpense">₹0</div>
+          <div class="stat-label">Avg per Expense</div>
+        </div>
+        <div class="report-stat-card">
+          <div class="stat-value" id="topCategory">-</div>
+          <div class="stat-label">Top Category</div>
+        </div>
+      </div>
+
+      <!-- Export Buttons -->
+      <div class="export-section">
+        <h3><i class="fas fa-download"></i> Export Reports</h3>
+        <div class="export-buttons">
+          <button class="export-btn pdf" onclick="exportPDF()">
+            <i class="fas fa-file-pdf"></i> Export PDF
+          </button>
+          <button class="export-btn excel" onclick="exportExcel()">
+            <i class="fas fa-file-excel"></i> Export Excel
+          </button>
+          <button class="export-btn csv" onclick="exportCSV()">
+            <i class="fas fa-file-csv"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Preview -->
+      <div class="report-preview">
+        <h3><i class="fas fa-eye"></i> Report Preview</h3>
+        <div class="preview-content" id="reportPreview"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="js/firebase.js?v=202606272310"></script>
+  <script src="js/firestoreService.js?v=202606272310"></script>
+  <script src="js/navigation.js?v=202606272310"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

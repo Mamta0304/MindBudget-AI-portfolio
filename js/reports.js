@@ -1,0 +1,209 @@
+// ========================================
+// REPORTS PAGE - Export & Preview
+// ========================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadReportData();
+  renderPreview();
+});
+
+window.addEventListener('dataSync', () => {
+  loadReportData();
+  renderPreview();
+});
+
+window.addEventListener('settingsUpdated', () => {
+  loadReportData();
+  renderPreview();
+});
+
+function loadReportData() {
+  const expenses = getExpenses();
+  const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const avg = expenses.length > 0 ? totalAmount / expenses.length : 0;
+  const catTotals = getCategoryTotals();
+  const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+
+  document.getElementById('totalCount').textContent = expenses.length;
+  document.getElementById('totalAmount').textContent = formatCurrency(totalAmount);
+  document.getElementById('avgExpense').textContent = formatCurrency(avg);
+  document.getElementById('topCategory').textContent = topCat ? topCat[0] : '-';
+}
+
+function renderPreview() {
+  const container = document.getElementById('reportPreview');
+  const expenses = getExpenses().slice(0, 20); // Show latest 20
+
+  const now = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  let html = `
+    <div class="preview-header">
+      <h2>💰 MindBudget AI - Expense Report</h2>
+      <p>Generated on ${now}</p>
+    </div>
+  `;
+
+  if (expenses.length === 0) {
+    html += '<p style="color:#94a3b8;text-align:center;padding:2rem;">No expenses to display</p>';
+  } else {
+    html += `
+      <table class="preview-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Mood</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${expenses.map(e => `
+            <tr>
+              <td>${new Date(e.date || e.createdAt).toLocaleDateString('en-IN')}</td>
+              <td>${escHtml(e.category || '-')}</td>
+              <td>${escHtml(e.title || '-')}${e.notes ? ' — ' + escHtml(e.notes) : ''}</td>
+              <td>${escHtml(e.mood || '-')}</td>
+              <td>₹${e.amount.toFixed(2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+// ===== EXPORT FUNCTIONS =====
+
+function exportPDF() {
+  const expenses = getExpenses();
+  if (expenses.length === 0) {
+    showToast('No expenses to export', 'error');
+    return;
+  }
+
+  const element = document.createElement('div');
+  element.style.padding = '20px';
+  element.style.fontFamily = 'Arial, sans-serif';
+  element.style.color = '#333';
+
+  const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const now = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  element.innerHTML = `
+    <div style="text-align:center;margin-bottom:20px;">
+      <h1 style="color:#8b5cf6;margin-bottom:5px;">MindBudget AI</h1>
+      <h2 style="color:#666;font-weight:normal;">Expense Report</h2>
+      <p style="color:#999;">Generated: ${now}</p>
+    </div>
+    <div style="display:flex;justify-content:space-around;margin-bottom:20px;padding:15px;background:#f8f9fa;border-radius:8px;">
+      <div style="text-align:center;"><strong>${expenses.length}</strong><br><small>Expenses</small></div>
+      <div style="text-align:center;"><strong>₹${totalAmount.toFixed(2)}</strong><br><small>Total</small></div>
+      <div style="text-align:center;"><strong>₹${(totalAmount / expenses.length).toFixed(2)}</strong><br><small>Average</small></div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <thead>
+        <tr style="background:#8b5cf6;color:#fff;">
+          <th style="padding:8px;text-align:left;">Date</th>
+          <th style="padding:8px;text-align:left;">Category</th>
+          <th style="padding:8px;text-align:left;">Description</th>
+          <th style="padding:8px;text-align:left;">Mood</th>
+          <th style="padding:8px;text-align:right;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${expenses.map((e, i) => `
+          <tr style="background:${i % 2 === 0 ? '#fff' : '#f8f9fa'};">
+            <td style="padding:6px 8px;">${new Date(e.date || e.createdAt).toLocaleDateString('en-IN')}</td>
+            <td style="padding:6px 8px;">${escHtml(e.category || '-')}</td>
+            <td style="padding:6px 8px;">${escHtml(e.title || '-')}${e.notes ? ' — ' + escHtml(e.notes) : ''}</td>
+            <td style="padding:6px 8px;">${escHtml(e.mood || '-')}</td>
+            <td style="padding:6px 8px;text-align:right;">₹${e.amount.toFixed(2)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+    <div style="margin-top:20px;text-align:center;color:#999;font-size:11px;">
+      <p>Generated by MindBudget AI • ${now}</p>
+    </div>
+  `;
+
+  const opt = {
+    margin: 0.5,
+    filename: `MindBudget_Report_${new Date().toISOString().split('T')[0]}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(element).save().then(() => {
+    showToast('PDF exported successfully!', 'success');
+  }).catch(() => {
+    showToast('Error exporting PDF', 'error');
+  });
+}
+
+function exportExcel() {
+  const expenses = getExpenses();
+  if (expenses.length === 0) {
+    showToast('No expenses to export', 'error');
+    return;
+  }
+
+  const data = expenses.map(e => ({
+    Date: new Date(e.date || e.createdAt).toLocaleDateString('en-IN'),
+    Category: e.category || '-',
+    Title: e.title || '-',
+    Notes: e.notes || '',
+    Mood: e.mood || '-',
+    Amount: e.amount
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Expenses');
+
+  // Add summary sheet
+  const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0);
+  const summaryData = [
+    { Metric: 'Total Expenses', Value: expenses.length },
+    { Metric: 'Total Amount', Value: `₹${totalAmount.toFixed(2)}` },
+    { Metric: 'Average per Expense', Value: `₹${(totalAmount / expenses.length).toFixed(2)}` },
+    { Metric: 'Report Date', Value: new Date().toLocaleDateString('en-IN') }
+  ];
+  const ws2 = XLSX.utils.json_to_sheet(summaryData);
+  XLSX.utils.book_append_sheet(wb, ws2, 'Summary');
+
+  XLSX.writeFile(wb, `MindBudget_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('Excel exported successfully!', 'success');
+}
+
+function exportCSV() {
+  const expenses = getExpenses();
+  if (expenses.length === 0) {
+    showToast('No expenses to export', 'error');
+    return;
+  }
+
+  const headers = ['Date', 'Category', 'Title', 'Notes', 'Mood', 'Amount'];
+  const rows = expenses.map(e => [
+    new Date(e.date || e.createdAt).toLocaleDateString('en-IN'),
+    e.category || '-',
+    `"${(e.title || '-').replace(/"/g, '""')}"`,
+    `"${(e.notes || '').replace(/"/g, '""')}"`,
+    e.mood || '-',
+    e.amount.toFixed(2)
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `MindBudget_Report_${new Date().toISOString().split('T')[0]}.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+
+  showToast('CSV exported successfully!', 'success');
+}
